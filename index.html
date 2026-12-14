@@ -32,10 +32,19 @@
   @keyframes subir { from { opacity: 0; transform: translateY(14px); } }
   label { display: block; margin: 0 0 14px; }
   label span { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-  input[type=text], input[type=tel] { width: 100%; font: inherit; font-size: 17px; padding: 12px 13px; border: 1px solid var(--rule); border-radius: 9px; background: #fff; color: var(--ink);
+  input[type=text], input[type=tel], input[type=email], select { width: 100%; font: inherit; font-size: 17px; padding: 12px 13px; border: 1px solid var(--rule); border-radius: 9px; background: #fff; color: var(--ink);
     transition: border-color .15s, box-shadow .15s; }
-  input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47, 107, 234, .18); }
-  input.mal { border-color: var(--bad); }
+  select { appearance: none; -webkit-appearance: none; padding-right: 30px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2356617A' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center; }
+  .fila { display: grid; gap: 10px; }
+  .fila.dos { grid-template-columns: 1fr 110px; }
+  .fila.fecha { grid-template-columns: 74px 1fr 92px; }
+  .fila label { margin: 0; }
+  .grupo { margin: 0 0 14px; }
+  .grupo > span { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .grupo > span i { font-style: normal; font-weight: 400; color: var(--faint); }
+  .seccion { font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 20px 0 12px; padding-top: 16px; border-top: 1px solid var(--rule); }
+  input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47, 107, 234, .18); }
+  input.mal, select.mal { border-color: var(--bad); }
   .ayuda { font-size: 12px; color: var(--faint); margin-top: 4px; }
   .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); margin: 4px 0 18px; }
   .check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
@@ -69,10 +78,25 @@
     <form id="form" novalidate>
       <div class="error" id="error"></div>
       <label><span>Nombre y apellido</span><input type="text" id="nombre" autocomplete="name" maxlength="80" required></label>
-      <label><span>DNI</span><input type="tel" id="dni" inputmode="numeric" autocomplete="off" maxlength="11" required>
-        <div class="ayuda">Solo los números, sin puntos.</div></label>
+      <label><span>DNI o CUIT</span><input type="tel" id="dni" inputmode="numeric" autocomplete="off" maxlength="13" required>
+        <div class="ayuda">Solo los números, sin puntos ni guiones.</div></label>
       <label><span>WhatsApp</span><input type="tel" id="telefono" inputmode="tel" autocomplete="tel" maxlength="20" required>
         <div class="ayuda">Con característica, sin 0 ni 15. Ej.: 3624 123456</div></label>
+      <label><span>Mail</span><input type="email" id="email" inputmode="email" autocomplete="email" maxlength="120" required></label>
+      <div class="grupo"><span>Fecha de nacimiento <i>(opcional)</i></span>
+        <div class="fila fecha">
+          <label><select id="dia" aria-label="Día"><option value="">Día</option></select></label>
+          <label><select id="mes" aria-label="Mes"><option value="">Mes</option></select></label>
+          <label><select id="anio" aria-label="Año"><option value="">Año</option></select></label>
+        </div></div>
+      <div class="seccion">Dónde vivís</div>
+      <label><span>Dirección</span><input type="text" id="domicilio" autocomplete="street-address" maxlength="120" required>
+        <div class="ayuda">Calle y número. Ej.: Av. 9 de Julio 1250</div></label>
+      <div class="fila dos grupo">
+        <label><span>Localidad</span><input type="text" id="localidad" autocomplete="address-level2" maxlength="60" required></label>
+        <label><span>C.P.</span><input type="tel" id="cp" inputmode="numeric" autocomplete="postal-code" maxlength="8" required></label>
+      </div>
+      <label><span>Provincia</span><select id="provincia" autocomplete="address-level1" required></select></label>
       <label class="check"><input type="checkbox" id="acepta" checked> Quiero recibir promociones por WhatsApp</label>
       <button type="submit" id="enviar">Registrarme</button>
     </form>
@@ -99,12 +123,33 @@
     return;
   }
   const soloNumeros = (s) => s.replace(/\D/g, '');
-  $('dni').addEventListener('input', (e) => { e.target.value = soloNumeros(e.target.value).slice(0, 8); });
+  $('dni').addEventListener('input', (e) => { e.target.value = soloNumeros(e.target.value).slice(0, 11); });
+  $('cp').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); });
+
+  const opciones = (sel, lista) => lista.forEach(([v, t]) => sel.insertAdjacentHTML('beforeend', `<option value="${v}">${t}</option>`));
+  opciones($('dia'), Array.from({ length: 31 }, (_, i) => [i + 1, i + 1]));
+  opciones($('mes'), ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'].map((m, i) => [i + 1, m]));
+  const hoy = new Date().getFullYear();
+  opciones($('anio'), Array.from({ length: 100 }, (_, i) => [hoy - 10 - i, hoy - 10 - i]));
+  const PROVINCIAS = ['Buenos Aires', 'Ciudad de Buenos Aires', 'Catamarca', 'Chaco', 'Chubut', 'Córdoba', 'Corrientes', 'Entre Ríos', 'Formosa', 'Jujuy',
+    'La Pampa', 'La Rioja', 'Mendoza', 'Misiones', 'Neuquén', 'Río Negro', 'Salta', 'San Juan', 'San Luis', 'Santa Cruz', 'Santa Fe',
+    'Santiago del Estero', 'Tierra del Fuego', 'Tucumán'];
+  opciones($('provincia'), [['', 'Elegí la provincia'], ...PROVINCIAS.map((p) => [p, p])]);
+  $('provincia').value = 'Chaco';
+
+  // CUIT/CUIL: 11 números con el dígito verificador correcto.
+  function cuitValido(n) {
+    if (!/^(20|23|24|27|30|33|34)\d{9}$/.test(n)) return false;
+    const s = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2].reduce((a, p, i) => a + p * Number(n[i]), 0);
+    let dv = 11 - (s % 11);
+    if (dv === 11) dv = 0;
+    return dv === Number(n[10]) || (dv === 10 && n[10] === '9');
+  }
 
   function error(texto, campo) {
     $('error').textContent = texto;
     $('error').style.display = texto ? 'block' : 'none';
-    document.querySelectorAll('input').forEach((i) => i.classList.toggle('mal', i === campo));
+    document.querySelectorAll('input, select').forEach((i) => i.classList.toggle('mal', i === campo));
     if (campo) campo.focus();
   }
 
@@ -114,8 +159,27 @@
     const dni = soloNumeros($('dni').value);
     const telefono = soloNumeros($('telefono').value).replace(/^0/, '');
     if (nombre.length < 3 || !/\s/.test(nombre)) return error('Escribí tu nombre y apellido.', $('nombre'));
-    if (dni.length < 7 || dni.length > 8) return error('El DNI tiene que tener 7 u 8 números.', $('dni'));
+    if (dni.length === 11 ? !cuitValido(dni) : (dni.length < 7 || dni.length > 8))
+      return error(dni.length === 11 ? 'Revisá el CUIT: los números no coinciden.' : 'Escribí tu DNI (7 u 8 números) o tu CUIT (11 números).', $('dni'));
     if (telefono.length < 10 || telefono.length > 13) return error('Revisá el WhatsApp: característica y número, sin 0 ni 15.', $('telefono'));
+    const email = $('email').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return error('Revisá el mail. Ej.: nombre@gmail.com', $('email'));
+    const [d, m, a] = ['dia', 'mes', 'anio'].map((k) => Number($(k).value));
+    let nacimiento = '';
+    if (d || m || a) {
+      const f = new Date(a, m - 1, d);
+      if (!(d && m && a)) return error('Completá día, mes y año de nacimiento (o dejá los tres vacíos).', $(!d ? 'dia' : !m ? 'mes' : 'anio'));
+      if (f.getMonth() !== m - 1) return error('Esa fecha de nacimiento no existe. Revisá el día.', $('dia'));
+      nacimiento = `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+    const domicilio = $('domicilio').value.replace(/\s+/g, ' ').trim();
+    const localidad = $('localidad').value.replace(/\s+/g, ' ').trim();
+    const cp = $('cp').value;
+    const provincia = $('provincia').value;
+    if (domicilio.length < 4 || !/\d/.test(domicilio)) return error('Escribí la dirección con calle y número.', $('domicilio'));
+    if (localidad.length < 2) return error('Escribí tu localidad.', $('localidad'));
+    if (cp.length < 4) return error('Escribí el código postal (4 números).', $('cp'));
+    if (!provincia) return error('Elegí la provincia.', $('provincia'));
     error('');
     const url = (window.QR_CLIENTES || {}).urlPlanilla;
     if (!url) return error('El registro todavía no está habilitado. Avisale al local.');
@@ -124,7 +188,8 @@
     try {
       // text/plain: Google no pide permiso previo (CORS) y la planilla igual lo lee como JSON
       const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ accion: 'alta', c: comercio, nombre, dni, telefono, acepta: $('acepta').checked }) });
+        body: JSON.stringify({ accion: 'alta', c: comercio, nombre, dni, telefono, email, nacimiento, domicilio, localidad, cp, provincia,
+          acepta: $('acepta').checked }) });
       const res = await r.json();
       if (!res.ok) throw new Error(res.error || 'error');
       $('form').style.display = 'none';
