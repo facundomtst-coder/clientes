@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#02061E">
+<title>Registrate</title>
+<link rel="icon" href="icono.png">
+<style>
+  @font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url(fonts/inter-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url(fonts/inter-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Inter'; font-weight: 700; font-display: swap; src: url(fonts/inter-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-weight: 500; font-display: swap; src: url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2'); }
+  :root {
+    --navy: #02061E; --accent: #2F6BEA; --cian: #00C2FF; --violeta: #7B2CFF; --grad: linear-gradient(135deg, #2F6BEA, #7B2CFF);
+    --ground: #EEF1F6; --surface: #FFFFFF; --ink: #131D33; --muted: #56617A; --faint: #8A93A8; --rule: #D5DBE6;
+    --ok: #1D7A45; --ok-soft: #DDF1E4; --bad: #B03030; --bad-soft: #F8E0DF;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: var(--ground); color: var(--ink); font: 16px/1.45 var(--sans); }
+  header { background: var(--navy); color: #fff; padding: 34px 22px 64px; position: relative; overflow: hidden; }
+  header::after { content: ""; position: absolute; inset: auto -20% -60px -20%; height: 120px; background: var(--grad); filter: blur(60px); opacity: .55; }
+  header small { font: 500 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #8FA3C4; }
+  header h1 { margin: 8px 0 6px; font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; position: relative; z-index: 1; }
+  header p { margin: 0; color: #C9D3E6; position: relative; z-index: 1; }
+  main { max-width: 460px; margin: -40px auto 0; padding: 0 16px 28px; position: relative; z-index: 2; }
+  .tarjeta { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 22px 20px; box-shadow: 0 10px 30px rgba(2, 6, 30, .10);
+    animation: subir .45s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes subir { from { opacity: 0; transform: translateY(14px); } }
+  label { display: block; margin: 0 0 14px; }
+  label span { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  input[type=text], input[type=tel] { width: 100%; font: inherit; font-size: 17px; padding: 12px 13px; border: 1px solid var(--rule); border-radius: 9px; background: #fff; color: var(--ink);
+    transition: border-color .15s, box-shadow .15s; }
+  input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47, 107, 234, .18); }
+  input.mal { border-color: var(--bad); }
+  .ayuda { font-size: 12px; color: var(--faint); margin-top: 4px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); margin: 4px 0 18px; }
+  .check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
+  button { width: 100%; border: 0; border-radius: 10px; padding: 15px; font: 700 17px var(--sans); color: #fff; background: var(--grad); cursor: pointer;
+    transition: transform .12s, filter .15s; }
+  button:active { transform: scale(.98); }
+  button:disabled { filter: grayscale(.5) brightness(.9); cursor: default; }
+  .error { display: none; background: var(--bad-soft); color: var(--bad); border-radius: 9px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
+  .listo { display: none; text-align: center; padding: 8px 0 4px; }
+  .listo .tilde { width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 50%; background: var(--ok-soft); display: grid; place-items: center; animation: latir .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+  .listo .tilde svg path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: trazar .45s .2s ease-out forwards; }
+  @keyframes latir { from { transform: scale(.4); opacity: 0; } }
+  @keyframes trazar { to { stroke-dashoffset: 0; } }
+  .listo h2 { margin: 0 0 6px; font-size: 21px; }
+  .listo p { margin: 0; color: var(--muted); }
+  footer { text-align: center; font: 500 11px var(--mono); color: var(--faint); letter-spacing: .06em; margin-top: 18px; }
+  footer b { color: var(--muted); font-weight: 500; }
+  .sin-comercio { text-align: center; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .listo .tilde svg path { stroke-dashoffset: 0; } }
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<header>
+  <small>Registro de clientes</small>
+  <h1 id="titulo">Dejanos tus datos</h1>
+  <p>Así te tenemos registrado para tus compras y te avisamos de las promociones.</p>
+</header>
+<main>
+  <div class="tarjeta">
+    <form id="form" novalidate>
+      <div class="error" id="error"></div>
+      <label><span>Nombre y apellido</span><input type="text" id="nombre" autocomplete="name" maxlength="80" required></label>
+      <label><span>DNI</span><input type="tel" id="dni" inputmode="numeric" autocomplete="off" maxlength="11" required>
+        <div class="ayuda">Solo los números, sin puntos.</div></label>
+      <label><span>WhatsApp</span><input type="tel" id="telefono" inputmode="tel" autocomplete="tel" maxlength="20" required>
+        <div class="ayuda">Con característica, sin 0 ni 15. Ej.: 3624 123456</div></label>
+      <label class="check"><input type="checkbox" id="acepta" checked> Quiero recibir promociones por WhatsApp</label>
+      <button type="submit" id="enviar">Registrarme</button>
+    </form>
+    <div class="listo" id="listo">
+      <div class="tilde"><svg width="38" height="38" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#1D7A45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h2>¡Listo, <span id="listo-nombre"></span>!</h2>
+      <p id="listo-texto">Ya quedaste registrado.</p>
+    </div>
+  </div>
+  <footer>registro con <b>ventas_</b> · by c77</footer>
+</main>
+<script>
+(function () {
+  const p = new URLSearchParams(location.search);
+  const comercio = (p.get('c') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 20);
+  const nombreComercio = (p.get('n') || '').trim().slice(0, 60);
+  const $ = (id) => document.getElementById(id);
+  if (nombreComercio) {
+    $('titulo').textContent = nombreComercio;
+    document.title = 'Registrate en ' + nombreComercio;
+  }
+  if (!comercio) {
+    document.querySelector('.tarjeta').innerHTML = '<p class="sin-comercio">Este enlace está incompleto. Escaneá de nuevo el QR del local.</p>';
+    return;
+  }
+  const soloNumeros = (s) => s.replace(/\D/g, '');
+  $('dni').addEventListener('input', (e) => { e.target.value = soloNumeros(e.target.value).slice(0, 8); });
+
+  function error(texto, campo) {
+    $('error').textContent = texto;
+    $('error').style.display = texto ? 'block' : 'none';
+    document.querySelectorAll('input').forEach((i) => i.classList.toggle('mal', i === campo));
+    if (campo) campo.focus();
+  }
+
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nombre = $('nombre').value.replace(/\s+/g, ' ').trim();
+    const dni = soloNumeros($('dni').value);
+    const telefono = soloNumeros($('telefono').value).replace(/^0/, '');
+    if (nombre.length < 3 || !/\s/.test(nombre)) return error('Escribí tu nombre y apellido.', $('nombre'));
+    if (dni.length < 7 || dni.length > 8) return error('El DNI tiene que tener 7 u 8 números.', $('dni'));
+    if (telefono.length < 10 || telefono.length > 13) return error('Revisá el WhatsApp: característica y número, sin 0 ni 15.', $('telefono'));
+    error('');
+    const url = (window.QR_CLIENTES || {}).urlPlanilla;
+    if (!url) return error('El registro todavía no está habilitado. Avisale al local.');
+    $('enviar').disabled = true;
+    $('enviar').textContent = 'Enviando…';
+    try {
+      // text/plain: Google no pide permiso previo (CORS) y la planilla igual lo lee como JSON
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ accion: 'alta', c: comercio, nombre, dni, telefono, acepta: $('acepta').checked }) });
+      const res = await r.json();
+      if (!res.ok) throw new Error(res.error || 'error');
+      $('form').style.display = 'none';
+      $('listo-nombre').textContent = nombre.split(' ')[0];
+      if (nombreComercio) $('listo-texto').textContent = 'Ya quedaste registrado en ' + nombreComercio + '. ¡Gracias!';
+      $('listo').style.display = 'block';
+    } catch (err) {
+      $('enviar').disabled = false;
+      $('enviar').textContent = 'Registrarme';
+      error(String(err.message) === 'comercio'
+        ? 'Este QR ya no está activo. Avisale al local.'
+        : 'No se pudo enviar. Revisá que tengas internet y probá de nuevo.');
+    }
+  });
+})();
+</script>
+</body>
+</html>
