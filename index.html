@@ -35,6 +35,8 @@
   input[type=text], input[type=tel], input[type=email], select { width: 100%; font: inherit; font-size: 17px; padding: 12px 13px; border: 1px solid var(--rule); border-radius: 9px; background: #fff; color: var(--ink);
     transition: border-color .15s, box-shadow .15s; }
   select { appearance: none; -webkit-appearance: none; padding-right: 30px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2356617A' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center; }
+  .mayus { text-transform: uppercase; }
+  .mayus::placeholder { text-transform: none; }
   .fila { display: grid; gap: 10px; }
   .fila.dos { grid-template-columns: 1fr 110px; }
   .fila.fecha { grid-template-columns: 74px 1fr 92px; }
@@ -77,23 +79,24 @@
   <div class="tarjeta">
     <form id="form" novalidate>
       <div class="error" id="error"></div>
-      <label><span>Nombre y apellido</span><input type="text" id="nombre" autocomplete="name" maxlength="80" required></label>
+      <label><span>Apellido</span><input type="text" id="apellido" class="mayus" autocomplete="family-name" maxlength="40" required></label>
+      <label><span>Nombre</span><input type="text" id="nombre" class="mayus" autocomplete="given-name" maxlength="40" required></label>
       <label><span>DNI o CUIT</span><input type="tel" id="dni" inputmode="numeric" autocomplete="off" maxlength="13" required>
         <div class="ayuda">Solo los números, sin puntos ni guiones.</div></label>
       <label><span>WhatsApp</span><input type="tel" id="telefono" inputmode="tel" autocomplete="tel" maxlength="20" required>
         <div class="ayuda">Con característica, sin 0 ni 15. Ej.: 3624 123456</div></label>
       <label><span>Mail</span><input type="email" id="email" inputmode="email" autocomplete="email" maxlength="120" required></label>
-      <div class="grupo"><span>Fecha de nacimiento <i>(opcional)</i></span>
+      <div class="grupo"><span>Fecha de nacimiento <i>(el año es opcional)</i></span>
         <div class="fila fecha">
-          <label><select id="dia" aria-label="Día"><option value="">Día</option></select></label>
-          <label><select id="mes" aria-label="Mes"><option value="">Mes</option></select></label>
-          <label><select id="anio" aria-label="Año"><option value="">Año</option></select></label>
+          <label><select id="dia" aria-label="Día" required><option value="">Día</option></select></label>
+          <label><select id="mes" aria-label="Mes" required><option value="">Mes</option></select></label>
+          <label><select id="anio" aria-label="Año (opcional)"><option value="">Año</option></select></label>
         </div></div>
       <div class="seccion">Dónde vivís</div>
-      <label><span>Dirección</span><input type="text" id="domicilio" autocomplete="street-address" maxlength="120" required>
+      <label><span>Dirección</span><input type="text" id="domicilio" class="mayus" autocomplete="street-address" maxlength="120" required>
         <div class="ayuda">Calle y número. Ej.: Av. 9 de Julio 1250</div></label>
       <div class="fila dos grupo">
-        <label><span>Localidad</span><input type="text" id="localidad" autocomplete="address-level2" maxlength="60" required></label>
+        <label><span>Localidad</span><input type="text" id="localidad" class="mayus" autocomplete="address-level2" maxlength="60" required></label>
         <label><span>C.P.</span><input type="tel" id="cp" inputmode="numeric" autocomplete="postal-code" maxlength="8" required></label>
       </div>
       <label><span>Provincia</span><select id="provincia" autocomplete="address-level1" required></select></label>
@@ -155,25 +158,28 @@
 
   $('form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const nombre = $('nombre').value.replace(/\s+/g, ' ').trim();
+    const limpio = (id) => $(id).value.replace(/\s+/g, ' ').trim().toUpperCase();
+    const apellido = limpio('apellido'), nombres = limpio('nombre');
+    if (apellido.length < 2) return error('Escribí tu apellido.', $('apellido'));
+    if (nombres.length < 2) return error('Escribí tu nombre.', $('nombre'));
+    const nombre = apellido + ' ' + nombres;            // como en la planilla de Clientes: primero el apellido
     const dni = soloNumeros($('dni').value);
     const telefono = soloNumeros($('telefono').value).replace(/^0/, '');
-    if (nombre.length < 3 || !/\s/.test(nombre)) return error('Escribí tu nombre y apellido.', $('nombre'));
     if (dni.length === 11 ? !cuitValido(dni) : (dni.length < 7 || dni.length > 8))
       return error(dni.length === 11 ? 'Revisá el CUIT: los números no coinciden.' : 'Escribí tu DNI (7 u 8 números) o tu CUIT (11 números).', $('dni'));
     if (telefono.length < 10 || telefono.length > 13) return error('Revisá el WhatsApp: característica y número, sin 0 ni 15.', $('telefono'));
     const email = $('email').value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return error('Revisá el mail. Ej.: nombre@gmail.com', $('email'));
     const [d, m, a] = ['dia', 'mes', 'anio'].map((k) => Number($(k).value));
-    let nacimiento = '';
-    if (d || m || a) {
-      const f = new Date(a, m - 1, d);
-      if (!(d && m && a)) return error('Completá día, mes y año de nacimiento (o dejá los tres vacíos).', $(!d ? 'dia' : !m ? 'mes' : 'anio'));
-      if (f.getMonth() !== m - 1) return error('Esa fecha de nacimiento no existe. Revisá el día.', $('dia'));
-      nacimiento = `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    }
-    const domicilio = $('domicilio').value.replace(/\s+/g, ' ').trim();
-    const localidad = $('localidad').value.replace(/\s+/g, ' ').trim();
+    // Día y mes obligatorios; el año es opcional: sin año se manda 1904 (ventas_ lo toma como «sin año»;
+    // es bisiesto, así el 29 de febrero también entra).
+    if (!d) return error('Elegí el día de tu nacimiento.', $('dia'));
+    if (!m) return error('Elegí el mes de tu nacimiento.', $('mes'));
+    const anio = a || 1904;
+    if (new Date(anio, m - 1, d).getMonth() !== m - 1) return error('Esa fecha de nacimiento no existe. Revisá el día.', $('dia'));
+    const nacimiento = `${anio}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const domicilio = limpio('domicilio');
+    const localidad = limpio('localidad');
     const cp = $('cp').value;
     const provincia = $('provincia').value;
     if (domicilio.length < 4 || !/\d/.test(domicilio)) return error('Escribí la dirección con calle y número.', $('domicilio'));
@@ -193,7 +199,7 @@
       const res = await r.json();
       if (!res.ok) throw new Error(res.error || 'error');
       $('form').style.display = 'none';
-      $('listo-nombre').textContent = nombre.split(' ')[0];
+      $('listo-nombre').textContent = nombres.split(' ')[0].charAt(0) + nombres.split(' ')[0].slice(1).toLowerCase();
       if (nombreComercio) $('listo-texto').textContent = 'Ya quedaste registrado en ' + nombreComercio + '. ¡Gracias!';
       $('listo').style.display = 'block';
     } catch (err) {
